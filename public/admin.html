@@ -1,0 +1,186 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Pocket Codex · 电脑控制台</title>
+    <link rel="icon" href="/icon.svg" />
+    <link rel="stylesheet" href="/styles.css" />
+    <script defer src="/admin.js"></script>
+  </head>
+  <body class="desk">
+    <header class="bar">
+      <div class="wrap row">
+        <div class="brand"><img src="/icon.svg" width="36" height="36" alt="" />Pocket Codex</div>
+        <a class="btn outline" href="/phone" target="_blank" rel="noopener"
+          >在电脑上试聊 <span>↗</span></a
+        >
+      </div>
+    </header>
+    <main class="wrap">
+      <div class="row intro">
+        <div>
+          <h1>手机连接</h1>
+          <p>让这台电脑上的 Codex 随时接收任务。</p>
+        </div>
+        <div class="states">
+          <span id="account" class="pill">正在连接 Codex</span
+          ><span id="net" class="pill">公网未连接</span>
+        </div>
+      </div>
+      <div class="columns">
+        <div class="pane primary">
+          <div id="setup">
+            <div class="eyebrow">远程访问</div>
+            <h2>开通手机专属网址</h2>
+            <p>使用 ngrok 提供的固定 HTTPS 网址。手机只需浏览器，出门也能访问。</p>
+            <div class="steps">
+              <div>
+                <i>1</i>
+                <section>
+                  <strong>获取免费令牌</strong>
+                  <p>
+                    <a href="https://dashboard.ngrok.com/signup" target="_blank" rel="noreferrer"
+                      >注册或登录 ngrok ↗</a
+                    >，然后打开
+                    <a
+                      href="https://dashboard.ngrok.com/get-started/your-authtoken"
+                      target="_blank"
+                      rel="noreferrer"
+                      >Your Authtoken ↗</a
+                    >，复制令牌。
+                  </p>
+                </section>
+              </div>
+              <div>
+                <i>2</i>
+                <section>
+                  <strong>在这台电脑上连接</strong>
+                  <form id="connect">
+                    <input
+                      id="token"
+                      aria-label="ngrok Authtoken"
+                      type="password"
+                      autocomplete="off"
+                      spellcheck="false"
+                      placeholder="在此粘贴 Authtoken"
+                      maxlength="240"
+                    />
+                    <label class="check"
+                      ><input id="remember" type="checkbox" /> 用 Windows
+                      加密保存，下次启动自动连接</label
+                    >
+                    <button id="online" type="submit" class="solid full">
+                      连接 ngrok <span>→</span>
+                    </button>
+                  </form>
+                </section>
+              </div>
+              <div>
+                <i>3</i>
+                <section>
+                  <strong>扫码并确认手机</strong>
+                  <p>连接成功后，这里将显示一次性二维码。</p>
+                </section>
+              </div>
+            </div>
+          </div>
+          <div id="waiting" hidden>
+            <div class="spinner"></div>
+            <h2>正在连接 ngrok</h2>
+            <p>正在为这台电脑建立加密连接…</p>
+          </div>
+          <div id="linked" hidden>
+            <div class="row">
+              <h2>手机访问网址</h2>
+              <button class="text" id="copy">复制网址</button>
+            </div>
+            <div class="url" id="url"></div>
+            <div id="pairBox" hidden class="center">
+              <h3>用手机相机扫码</h3>
+              <img id="qr" width="216" height="216" alt="一次性手机配对二维码" />
+              <p>也可以在手机浏览器打开上方网址，输入配对码</p>
+              <div class="digits" id="pin"></div>
+              <small id="time"></small>
+              <div><button id="cancelPair" class="text">取消配对</button></div>
+            </div>
+            <div id="approveBox" class="verify center" hidden>
+              <h3 id="who">确认手机</h3>
+              <p>请核对手机显示的 6 位数字，只允许你自己的设备。</p>
+              <div id="checkCode" class="digits"></div>
+              <div class="actions">
+                <button id="reject" class="outline">拒绝</button
+                ><button id="approve" class="solid">数字一致，允许登录</button>
+              </div>
+            </div>
+            <div id="armed" hidden>
+              <p>保存上方网址。已配对的浏览器可在 30 天内直接回来。</p>
+              <button id="pairNow" class="solid full">配对新手机</button>
+            </div>
+          </div>
+          <div class="error" id="issue" role="status" hidden></div>
+          <div class="actions" id="controls">
+            <button class="text" hidden id="off">断开公网</button
+            ><button class="text danger" id="forget" hidden>忘记令牌并撤销登录</button>
+          </div>
+          <div class="fine">
+            只有手机网页通过 ngrok
+            转发，服务商会经手网页数据。管理页仅限本机访问，切勿向他人提供令牌和配对码。
+          </div>
+        </div>
+        <div class="sidepanes">
+          <section class="pane">
+            <div class="row">
+              <h2>对话与项目</h2>
+              <button class="text" id="add">＋ 添加项目</button>
+            </div>
+            <label class="check historyToggle"
+              ><input type="checkbox" id="allHistory" />允许手机查看和继续本机历史对话</label
+            >
+            <p id="scope"></p>
+            <h3 class="subheading">手机新建任务的可选目录</h3>
+            <div id="projects"></div>
+            <form id="addProject" hidden>
+              <label for="path">项目文件夹</label
+              ><input
+                id="path"
+                list="recent"
+                autocomplete="off"
+                placeholder="粘贴完整路径，或选择最近的项目"
+                required
+              />
+              <datalist id="recent"></datalist>
+              <div class="actions">
+                <button class="outline" type="button" id="back">取消</button
+                ><button class="solid" type="submit">确认开放</button>
+              </div>
+            </form>
+          </section>
+          <section class="pane">
+            <div class="row">
+              <h2>已登录的设备</h2>
+              <span class="count" id="count">0</span>
+            </div>
+            <div id="devices"></div>
+          </section>
+          <section class="pane help">
+            <h3>出门前检查</h3>
+            <p>
+              保持电脑开机、联网且不休眠。关闭浏览器不会中断任务。电脑重启后，双击 start.cmd
+              即可恢复服务。
+            </p>
+            <p>首次访问若出现 ngrok 提示，核对域名后点 <b>Visit Site</b>。请用常用浏览器配对和收藏。</p>
+          </section>
+        </div>
+      </div>
+      <footer class="row">
+        <span id="running">本机服务运行中</span>
+        <div class="actions">
+          <button class="text" hidden id="retry">重连 Codex</button
+          ><button class="text danger" id="shutdown">退出程序</button>
+        </div>
+      </footer>
+    </main>
+    <div class="toast" id="toast" role="status" hidden></div>
+  </body>
+</html>

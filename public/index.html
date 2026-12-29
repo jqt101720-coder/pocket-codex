@@ -1,0 +1,153 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content"
+    />
+    <meta name="theme-color" content="#fafbf8" />
+    <title>Pocket Codex</title>
+    <link rel="icon" href="/icon.svg" />
+    <link rel="stylesheet" href="/styles.css" />
+    <script src="/app.js" defer></script>
+  </head>
+  <body class="phone">
+    <section id="login" class="gate">
+      <div class="gatePane">
+        <div class="brand"><img src="/icon.svg" width="38" height="38" alt="" />Pocket Codex</div>
+        <div id="loading">
+          <div class="spinner"></div>
+          <h2>正在连接电脑</h2>
+        </div>
+        <div id="pair" hidden>
+          <h1>配对这台手机</h1>
+          <p>在电脑控制台点「配对新手机」，扫码或输入 8 位配对码。请用常用浏览器完成登录。</p>
+          <form id="pairForm">
+            <input
+              aria-label="配对码"
+              id="pin"
+              inputmode="numeric"
+              autocomplete="off"
+              maxlength="9"
+              placeholder="0000 0000"
+              required
+            /><button type="submit" class="solid full">请求登录 <span>→</span></button>
+          </form>
+        </div>
+        <div id="confirm" hidden>
+          <h2>在电脑上确认登录</h2>
+          <div id="verify" class="digits"></div>
+          <p>请核对数字，并在电脑上点「允许登录」。本次请求 2 分钟内有效。</p>
+        </div>
+        <div id="problem" hidden class="error"></div>
+        <button id="again" hidden class="outline full">重新连接</button>
+      </div>
+    </section>
+    <div id="chat" hidden>
+      <header class="top">
+        <button id="menu" aria-label="对话列表" class="icon">
+          <svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h10" /></svg>
+        </button>
+        <div class="title"><b id="title">新对话</b><small id="connection">连接中</small></div>
+        <button id="new" aria-label="新对话" class="icon">
+          <svg viewBox="0 0 24 24">
+            <path
+              d="M14 5H6a2 2 0 0 0-2 2v11a2 2 0 0 0 2 2h11a2 2 0 0 0 2-2v-8M10 14l1-4 8-8 3 3-8 8z"
+            />
+          </svg>
+        </button>
+      </header>
+      <div id="stream">
+        <main class="flow">
+          <section id="welcome">
+            <img src="/icon.svg" alt="" width="52" height="52" />
+            <h1>让电脑做点什么？</h1>
+            <p>你可以随时离开页面，任务会继续在电脑上运行。</p>
+            <button class="resumeLink" id="history">查看历史对话 <span>→</span></button>
+            <div id="prompts">
+              <button>概括这个项目的目录结构</button><button>检查代码，列出最值得修复的问题</button
+              ><button>帮我写一份今天的工作计划</button>
+            </div>
+          </section>
+          <button id="more" class="text" hidden>查看更早的消息 ↑</button>
+          <div id="messages"></div>
+          <div id="status" role="status" hidden></div>
+          <form id="question" hidden></form>
+          <div id="notice" hidden></div>
+        </main>
+      </div>
+      <div class="bottom">
+        <div class="compose">
+          <div class="row context">
+            <label class="folder"
+              ><svg viewBox="0 0 24 24">
+                <path
+                  d="M3 6a2 2 0 0 1 2-2h5l2 3h7a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"
+                /></svg
+              ><select id="project" aria-label="选择项目"></select
+            ></label>
+            <button id="fork" class="text" hidden>另开分支</button
+            ><button class="stop" id="stop" hidden>■ 停止</button>
+          </div>
+          <button id="restore" class="solid full" hidden>恢复这段对话</button>
+          <form id="messageForm">
+            <textarea
+              id="input"
+              rows="1"
+              maxlength="16000"
+              placeholder="给 Codex 发消息…"
+              aria-label="消息"
+            ></textarea>
+            <button type="submit" disabled class="send" id="send" aria-label="发送">
+              <svg viewBox="0 0 24 24"><path d="M12 20V4m-7 7 7-7 7 7" /></svg>
+            </button>
+          </form>
+          <div class="settings" id="settings" hidden>
+            <label
+              ><span>模型</span
+              ><select id="model" aria-label="模型"></select
+            ></label>
+            <label
+              ><span>思考强度</span
+              ><select id="effort" aria-label="思考强度"></select
+            ></label>
+            <label id="speedBox"
+              ><span>本轮速度</span
+              ><select id="speed" aria-label="本轮速度">
+                <option value="">默认</option>
+                <option value="default">标准</option>
+                <option value="priority">快速</option>
+              </select></label
+            >
+          </div>
+          <button class="text" id="retryModels" hidden>重新获取模型列表</button>
+        </div>
+        <small class="hint" id="hint">项目内可写 · 支持换行</small>
+      </div>
+    </div>
+    <dialog id="drawer">
+      <div class="row">
+        <div class="brand"><img src="/icon.svg" width="32" height="32" alt="" />Pocket Codex</div>
+        <button class="icon" id="dismiss" aria-label="关闭">×</button>
+      </div>
+      <button id="create" class="solid full">＋ 新对话</button>
+      <div class="row">
+        <strong id="listTitle">全部对话</strong><button class="text" id="refresh">刷新</button>
+      </div>
+      <input
+        type="search"
+        id="search"
+        aria-label="搜索对话"
+        placeholder="搜索标题或项目"
+        autocomplete="off"
+      />
+      <div class="tabs">
+        <button id="normal" class="selected">最近</button><button id="archive">已归档</button>
+      </div>
+      <div id="threads"></div>
+      <button class="outline full" id="logout">退出此设备</button>
+    </dialog>
+    <div class="toast" id="toast" hidden role="status"></div>
+  </body>
+</html>
